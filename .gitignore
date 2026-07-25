@@ -1,0 +1,11 @@
+# local runtime state (poller pidfile + log)
+.state/
+
+# macOS
+.DS_Store
+
+# editor
+*.swp
+*.swo
+.idea/
+.vscode/

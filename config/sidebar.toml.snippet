@@ -1,0 +1,32 @@
+# Herdr Sysmon sidebar snippet
+#
+# Merge this block into your Herdr config.toml (or import it) to render the
+# sysmon tokens pushed by scripts/poll.sh. The custom $sys_* tokens are
+# workspace metadata set via `herdr workspace report-metadata --source sysmon`.
+#
+# Built-in tokens used here (provided by Herdr, no plugin needed):
+#   state_icon  — rolled-up agent state glyph for the space
+#   workspace   — workspace name (replaces tmux session name #S)
+#   branch      — Git branch when available
+#   git_status  — ahead/behind counts when nonzero
+#
+# Custom tokens pushed by this plugin:
+#   $sys_path    — focused pane cwd (basename, 32-char truncated)
+#   $sys_zoom    — " zoom " when the focused pane is zoomed, else empty
+#   $sys_prefix  — prefix-active indicator (v0.1: always empty; v0.2)
+#   $sys_cpu     — CPU usage 0-100%
+#   $sys_mem     — active+wired memory in GB
+#   $sys_batt    — battery glyph + percentage
+#   $sys_net     — 󰖩 on / 󰖪 off
+#   $sys_disk    — free space on the home filesystem
+#   $sys_time    — weekday month day  clock time
+
+[ui.sidebar.spaces]
+row_gap = 0
+rows = [
+  ["state_icon", "workspace"],
+  ["branch", "git_status"],
+  ["$sys_path", "$sys_zoom", "$sys_prefix"],
+  ["$sys_cpu", "$sys_mem", "$sys_batt"],
+  ["$sys_net", "$sys_disk", "$sys_time"],
+]
