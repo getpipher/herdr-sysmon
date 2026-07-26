@@ -1,5 +1,0 @@
-# shellcheck config for herdr-sysmon
-# poll.sh sources metrics.sh via a runtime-computed $SCRIPT_DIR path that
-# shellcheck cannot resolve statically. SC1091 ("Not following") is expected
-# and intentional here; suppress it so CI lint stays green.
-disable = SC1091

@@ -39,7 +39,7 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
 
       - name: Lint
-        run: npm test && shellcheck scripts/*.sh
+        run: npm test && shellcheck --exclude SC1091 scripts/*.sh
 
       - name: Skip if already published
         id: check
