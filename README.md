@@ -101,10 +101,12 @@ tail -f .state/sysmon.log
 ## v0.1 scope
 
 - **macOS only** (`pmset`, `vm_stat`, `df ~`). v0.2 adds Linux reads.
-- **Info tokens are best-effort** — `$sys_path` / `$sys_zoom` / `$sys_prefix`
-  rely on `herdr pane current --json` fields that are not fully documented.
-  They fall back to `--` / empty; the system metrics (the core requirement)
-  are fully covered regardless.
+- **`$sys_path` / `$sys_prefix` are best-effort** — `$sys_path`
+  reads `herdr pane current` (`.result.pane.cwd`, confirmed shape); `$sys_zoom`
+  reads `herdr pane layout` (`.result.layout.zoomed`, confirmed it flips on
+  toggle). `$sys_prefix` has no CLI/snapshot exposure in v0.1 (prefix-active
+  state is not surfaced) and stays empty pending a socket subscription in v0.2.
+  The 6 system metrics (the core requirement) are fully covered regardless.
 - **No supervisor beyond the startup hook.** The poller is self-healing within
   a run (a failed metric never kills the loop), but a shell crash leaves it
   down until the next Herdr restart relaunches via the startup hook. A

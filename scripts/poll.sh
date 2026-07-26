@@ -38,8 +38,9 @@ log() { printf '[%s] %s\n' "$(date '+%H:%M:%S')" "$*" >>"$LOGFILE"; }
 # Enumerate workspace ids. Defensive against the exact `workspace list` JSON
 # shape (not fully documented); tries the two likely locations and tolerates
 # a missing field by yielding nothing rather than a jq error.
+# NOTE: herdr CLI emits JSON by default; there is no --json flag.
 list_workspace_ids() {
-  "$HERDR" workspace list --json 2>/dev/null | jq -r '
+  "$HERDR" workspace list 2>/dev/null | jq -r '
     (.result.workspaces // .workspaces // []) | .[].workspace_id // empty
   ' 2>/dev/null
 }

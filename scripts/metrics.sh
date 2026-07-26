@@ -78,7 +78,7 @@ sys_time() {
 # the likely fields and fall back to "--" so the row never disappears.
 sys_path() {
   local cwd base
-  cwd=$("$HERDR" pane current --json 2>/dev/null \
+  cwd=$("$HERDR" pane current 2>/dev/null \
         | jq -r '.result.pane.cwd // .result.pane.path // .cwd // empty' 2>/dev/null)
   if [[ -z "$cwd" ]]; then
     echo "--"; return
@@ -94,8 +94,9 @@ sys_path() {
 # via sys_path, so an empty zoom token is safe.
 sys_zoom() {
   local z
-  z=$("$HERDR" pane current --json 2>/dev/null \
-      | jq -r '.result.pane.zoomed // .result.pane.is_zoomed // .zoomed // empty' 2>/dev/null)
+  # Zoom state lives on the tab layout, not the pane itself.
+  z=$("$HERDR" pane layout 2>/dev/null \
+      | jq -r '.result.layout.zoomed // empty' 2>/dev/null)
   if [[ "$z" == "true" ]]; then echo " zoom "; else echo ""; fi
 }
 
