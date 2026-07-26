@@ -47,9 +47,9 @@ list_workspace_ids() {
 
 # Collect every metric once, then push the full token set to every workspace.
 push_all() {
-  local cpu mem batt net disk time path zoom prefix
+  local cpu mem batt net disk time date path zoom prefix
   cpu=$(sys_cpu); mem=$(sys_mem); batt=$(sys_batt); net=$(sys_net)
-  disk=$(sys_disk); time=$(sys_time); path=$(sys_path)
+  disk=$(sys_disk); time=$(sys_time); date=$(sys_date); path=$(sys_path)
   zoom=$(sys_zoom); prefix=$(sys_prefix)
 
   # Never-empty guards. The collectors already fall back, but a total command
@@ -61,6 +61,7 @@ push_all() {
   [[ -z "$net" ]]   && net="--"
   [[ -z "$disk" ]]  && disk="--"
   [[ -z "$time" ]]  && time="--"
+  [[ -z "$date" ]]  && date="--"
   [[ -z "$path" ]]  && path="--"
 
   local wids wid
@@ -78,6 +79,7 @@ push_all() {
       --token "sys_net=$net" \
       --token "sys_disk=$disk" \
       --token "sys_time=$time" \
+      --token "sys_date=$date" \
       --token "sys_path=$path" \
       --token "sys_zoom=$zoom" \
       --token "sys_prefix=$prefix" \

@@ -19,7 +19,17 @@
 #   $sys_batt    — battery glyph + percentage
 #   $sys_net     — 󰖩 on / 󰖪 off
 #   $sys_disk    — free space on the home filesystem
-#   $sys_time    — weekday month day  clock time
+#   $sys_date    — weekday month day (e.g. Sun Jul 26)
+#   $sys_time    — HH:MM
+#
+# The clock is split ($sys_date + $sys_time) and metrics are spread across
+# more rows so each row fits the narrow sidebar without truncation.
+
+[ui]
+# Sidebar auto-scales to workspace names by default; a short workspace name
+# (e.g. "logs") narrows it enough to truncate 3-token rows. Pin a floor wide
+# enough for the metric rows.
+sidebar_min_width = 26
 
 [ui.sidebar.spaces]
 row_gap = 0
@@ -28,5 +38,6 @@ rows = [
   ["branch", "git_status"],
   ["$sys_path", "$sys_zoom", "$sys_prefix"],
   ["$sys_cpu", "$sys_mem", "$sys_batt"],
-  ["$sys_net", "$sys_disk", "$sys_time"],
+  ["$sys_net", "$sys_disk"],
+  ["$sys_date", "$sys_time"],
 ]

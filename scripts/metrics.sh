@@ -67,9 +67,16 @@ sys_disk() {
   # NR==2 is the data row on macOS df -h output; empty if df failed (caller guards)
 }
 
-# Clock: weekday, month, day, time — same format as the old status bar.
+# Clock split for the narrow sidebar: $sys_time is just HH:MM so it fits a
+# crowded row, and $sys_date carries the weekday/month/day on its own row.
+# The tmux original packed all of this into one wide status-bar field; the
+# sidebar is narrower, so we separate them to avoid truncation.
 sys_time() {
-  date "+%a %b %d 󰅐 %H:%M"
+  date "+%H:%M"
+}
+
+sys_date() {
+  date "+%a %b %d"
 }
 
 # Focused pane cwd, basename only, truncated to 32 chars with leading ellipsis.
