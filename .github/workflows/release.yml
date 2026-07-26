@@ -1,0 +1,77 @@
+name: Release
+
+# Publishes @getpipher/herdr-sysmon to npm on tag push (v*) and creates a
+# matching GitHub Release. Mirrors the getpipher release convention.
+#
+# Uses the getpipher org secret NPM_TOKEN (granular npm token, scoped to
+# @getpipher, Bypass 2FA — no OTP needed). Inherited by all getpipher repos:
+#   gh secret set NPM_TOKEN --org getpipher
+#
+# Herdr plugins are installed via `herdr plugin install getpipher/herdr-sysmon`
+# (from GitHub), but publishing to npm keeps the org convention and gives npm
+# discoverability. There is no build step — the plugin ships raw bash + toml.
+#
+# Idempotent: skips npm publish if the version is already on npm, and skips the
+# GitHub Release if it already exists. Safe to re-run.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write  # create GitHub Releases on tag push
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+
+      # Lint gate: bash syntax + shellcheck (caught the SC1091 source issue
+      # during dev; keep it as a real gate). shellcheck is a tiny apt install.
+      - name: Install shellcheck
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+
+      - name: Lint
+        run: npm test && shellcheck scripts/*.sh
+
+      - name: Skip if already published
+        id: check
+        run: |
+          set -u
+          ver=$(node -p "require('./package.json').version")
+          pkg=$(node -p "require('./package.json').name")
+          existing=$(npm view "$pkg@$ver" version 2>/dev/null || true)
+          if [ "$existing" = "$ver" ]; then
+            echo "::notice::$pkg@$ver already on npm — skipping publish"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Publishing $pkg@$ver"
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish
+        if: steps.check.outputs.skip != 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public
+
+      # Keep GitHub Releases in sync with npm: create a release for the tag
+      # (auto-generated notes). Idempotent — skips if the release already exists.
+      - name: Create GitHub Release
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "::notice::Release $tag already exists — skipping"
+          else
+            gh release create "$tag" --generate-notes --title "$tag"
+          fi

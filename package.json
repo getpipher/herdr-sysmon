@@ -1,0 +1,40 @@
+{
+  "name": "@getpipher/herdr-sysmon",
+  "version": "0.1.0",
+  "description": "System metrics in the Herdr sidebar — CPU, memory, battery, network, disk, clock. A faithful port of a tmux-cpu/tmux-battery/tmux-online-status status bar into Herdr workspace tokens. macOS-first.",
+  "license": "MIT",
+  "author": "RECTOR",
+  "homepage": "https://github.com/getpipher/herdr-sysmon",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getpipher/herdr-sysmon.git"
+  },
+  "bugs": {
+    "url": "https://github.com/getpipher/herdr-sysmon/issues"
+  },
+  "keywords": [
+    "herdr",
+    "herdr-plugin",
+    "tmux",
+    "status-bar",
+    "sidebar",
+    "system-monitor",
+    "cpu",
+    "battery",
+    "catppuccin",
+    "macos"
+  ],
+  "files": [
+    "herdr-plugin.toml",
+    "scripts",
+    "config",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "bash -n scripts/poll.sh && bash -n scripts/metrics.sh"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
