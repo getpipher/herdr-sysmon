@@ -14,6 +14,7 @@
 #   $sys_path    — focused pane cwd (basename, 32-char truncated)
 #   $sys_zoom    — " zoom " when the focused pane is zoomed, else empty
 #   $sys_prefix  — prefix-active indicator (v0.1: always empty; v0.2)
+#   $sys_gpu     — GPU usage 0-100% (rootless, Apple Silicon; "--" without GPU)
 #   $sys_cpu     — CPU usage 0-100%
 #   $sys_mem     — active+wired memory in GB
 #   $sys_batt    — battery glyph + percentage
@@ -37,7 +38,7 @@ rows = [
   ["state_icon", "workspace"],
   ["branch", "git_status"],
   ["$sys_path", "$sys_zoom", "$sys_prefix"],
-  ["$sys_cpu", "$sys_mem", "$sys_batt"],
-  ["$sys_net", "$sys_disk"],
+  ["$sys_gpu", "$sys_cpu", "$sys_mem"],
+  ["$sys_batt", "$sys_net", "$sys_disk"],
   ["$sys_date", "$sys_time"],
 ]
