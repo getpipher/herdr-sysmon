@@ -6,6 +6,7 @@ workspace tokens.
 
 Renders in the left sidebar, per workspace:
 
+- GPU % (Apple Silicon, rootless — bundled `gpu-util` helper reads the IORegistry via public IOKit user-space APIs; no sudo, no powermetrics; `--` without the stat)
 - CPU % (100 − idle)
 - Memory — active + wired pages → GB (port of `~/dotfiles/tmux/memory.sh`)
 - Battery — Nerd Font glyph + percentage, charging-aware
@@ -66,6 +67,7 @@ correct on your system.
 
 - Herdr ≥ 0.7.0
 - macOS (v0.1 uses `pmset`, `vm_stat`, `df`). Linux reads land in v0.2.
+- `gpu-util` rebuilds with `clang` when available; otherwise the bundled arm64 binary is used.
 - `jq` (for parsing `herdr … --json`)
 - A Nerd Font for the battery / wifi / clock glyphs (JetBrainsMono Nerd Font
   works, matching the existing Ghostty config)

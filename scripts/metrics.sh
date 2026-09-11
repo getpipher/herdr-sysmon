@@ -79,6 +79,23 @@ sys_date() {
   date "+%a %b %d"
 }
 
+# GPU utilization as 0-100% — rootless via the IORegistry.
+# Uses the bundled gpu-util helper (pure IOKit user-space API, no sudo,
+# no powermetrics). Searches for the accelerator's PerformanceStatistics
+# property instead of matching a chip-specific class name, so it works
+# across GPU generations. Falls back to "--" like every other collector.
+sys_gpu() {
+  local pct
+  pct=$("$SYSMON_ROOT/bin/gpu-util" 2>/dev/null)
+  if [[ "$pct" =~ ^[0-9]+$ ]]; then
+    printf "%s%%" "$pct"
+  else
+    echo "--"
+  fi
+}
+
+# Focused pane cwd, basename only
+
 # Focused pane cwd, basename only, truncated to 32 chars with leading ellipsis.
 # Mirrors the tmux #{=/-32/...:#{b:pane_current_path}} status-left widget.
 # Best-effort: the `pane current` JSON shape is not fully documented; we try

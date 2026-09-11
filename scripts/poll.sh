@@ -20,6 +20,7 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLUGIN_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+SYSMON_ROOT="$PLUGIN_ROOT"
 
 STATE_DIR="${HERDR_PLUGIN_STATE_DIR:-$PLUGIN_ROOT/.state}"
 mkdir -p "$STATE_DIR"
@@ -41,16 +42,19 @@ log() { printf '[%s] %s\n' "$(date '+%H:%M:%S')" "$*" >>"$LOGFILE"; }
 # NOTE: herdr CLI emits JSON by default; there is no --json flag.
 list_workspace_ids() {
   "$HERDR" workspace list 2>/dev/null | jq -r '
-    (.result.workspaces // .workspaces // []) | .[].workspace_id // empty
+    # herdr >= 0.8: workspaces carry no workspace_id; the id is the workspace
+    # half of active_tab_id ("w3:t1" -> "w3").
+    (.result.workspaces // .workspaces // [])
+    | .[] | (.active_tab_id // "" | split(":")[0]) // .label // empty
   ' 2>/dev/null
 }
 
 # Collect every metric once, then push the full token set to every workspace.
 push_all() {
-  local cpu mem batt net disk time date path zoom prefix
+  local cpu mem batt net disk time date path zoom prefix gpu
   cpu=$(sys_cpu); mem=$(sys_mem); batt=$(sys_batt); net=$(sys_net)
   disk=$(sys_disk); time=$(sys_time); date=$(sys_date); path=$(sys_path)
-  zoom=$(sys_zoom); prefix=$(sys_prefix)
+  zoom=$(sys_zoom); prefix=$(sys_prefix); gpu=$(sys_gpu)
 
   # Never-empty guards. The collectors already fall back, but a total command
   # failure (e.g. disk full, binary missing) can still yield an empty string;
@@ -63,6 +67,7 @@ push_all() {
   [[ -z "$time" ]]  && time="--"
   [[ -z "$date" ]]  && date="--"
   [[ -z "$path" ]]  && path="--"
+  [[ -z "$gpu" ]]   && gpu="--"
 
   local wids wid
   wids=$(list_workspace_ids)
@@ -73,6 +78,7 @@ push_all() {
 
   for wid in $wids; do
     "$HERDR" workspace report-metadata "$wid" --source "$SOURCE_ID" \
+      --token "sys_gpu=$gpu" \
       --token "sys_cpu=$cpu" \
       --token "sys_mem=$mem" \
       --token "sys_batt=$batt" \
